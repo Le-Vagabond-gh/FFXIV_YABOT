@@ -1361,6 +1361,10 @@ namespace YABOT.Features.Other
                 minion->Character.CharacterSetup.SetupBNpc(bnpcBaseId);
 
                 var pos = Config.MinionPosition;
+                // pod 054 / pod 316 (Companion 364 / 365) hover way above their origin
+                // and end up off screen, drop them by half the character's height
+                if (minionData.ModelCharaId is 2818 or 2819)
+                    pos.Y -= currentCharacter->ModelContainer.CalculateHeight() / 2;
                 minion->Character.GameObject.SetPosition(pos.X, pos.Y, pos.Z);
                 minion->Character.GameObject.EnableDraw();
 
