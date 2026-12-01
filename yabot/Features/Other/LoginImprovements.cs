@@ -407,7 +407,11 @@ namespace YABOT.Features.Other
         {
             if (currentCharacter == null) return;
             if (intro != 0 && loop != 0)
-                currentCharacter->Timeline.PlayActionTimeline(intro, loop);
+                // called through its address, not the ClientStructs method: its return type went
+                // void -> bool in c9b1f6855 (2026-11-24), and a dll built against one throws
+                // MissingMethodException on a Dalamud that ships the other
+                ((delegate* unmanaged<TimelineContainer*, ushort, ushort, void*, void>)TimelineContainer.Addresses.PlayActionTimeline.Value)(
+                    &currentCharacter->Timeline, intro, loop, null);
             else if (loop != 0)
                 currentCharacter->Timeline.TimelineSequencer.PlayTimeline(loop);
             else if (intro != 0)
