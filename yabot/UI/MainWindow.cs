@@ -37,6 +37,7 @@ internal partial class MainWindow : Window
             ("Gearsets & Titles", FeatureType.GearsetsTitles),
             ("Other", FeatureType.Other),
             ("UI", FeatureType.UI),
+            ("BLU", FeatureType.BLU),
             ("Occult Crescent", FeatureType.OccultCrescent),
             ("Cosmic Exploration", FeatureType.CosmicExploration),
             ("Deep Dungeons", FeatureType.DeepDungeons),

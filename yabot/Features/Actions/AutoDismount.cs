@@ -1,11 +1,11 @@
 using Dalamud.Game.ClientState.Conditions;
-using Dalamud.Hooking;
 using Dalamud.Plugin.Ipc;
 using ECommons.DalamudServices;
 using FFXIVClientStructs.FFXIV.Client.Game;
 using FFXIVClientStructs.FFXIV.Client.Game.Character;
 using FFXIVClientStructs.FFXIV.Client.Game.UI;
 using YABOT.FeaturesSetup;
+using YABOT.Helpers;
 using System;
 
 namespace YABOT.Features.Actions
@@ -20,9 +20,6 @@ namespace YABOT.Features.Actions
 
         public override FeatureType FeatureType => FeatureType.Actions;
 
-        private delegate bool UseActionDelegate(ActionManager* self, ActionType actionType, uint actionID, ulong targetID, uint a4, uint a5, uint a6, void* a7);
-        private Hook<UseActionDelegate>? useActionHook;
-
         private ICallGateSubscriber<bool>? vnavIsRunning;
         private ICallGateSubscriber<bool>? vnavPathfindInProgress;
 
@@ -32,72 +29,54 @@ namespace YABOT.Features.Actions
             vnavIsRunning = Svc.PluginInterface.GetIpcSubscriber<bool>("vnavmesh.Path.IsRunning");
             vnavPathfindInProgress = Svc.PluginInterface.GetIpcSubscriber<bool>("vnavmesh.SimpleMove.PathfindInProgress");
 
-            useActionHook ??= Svc.Hook.HookFromAddress<UseActionDelegate>(
-                (nint)ActionManager.MemberFunctionPointers.UseAction,
-                UseActionDetour);
-            useActionHook.Enable();
+            UseActionHook.Subscribe(OnUseAction);
 
             base.Enable();
         }
 
         public override void Disable()
         {
-            useActionHook?.Disable();
-            useActionHook?.Dispose();
-            useActionHook = null;
+            UseActionHook.Unsubscribe(OnUseAction);
             vnavIsRunning = null;
             vnavPathfindInProgress = null;
             base.Disable();
         }
 
-        private bool UseActionDetour(ActionManager* self, ActionType actionType, uint actionID, ulong targetID, uint a4, uint a5, uint a6, void* a7)
+        private bool OnUseAction(ActionManager* am, ActionType actionType, uint actionID, ulong targetID)
         {
+            var actionStatus = am->GetActionStatus(actionType, actionID);
+            if (actionStatus != 579)
+                return false;
+
+            if (!Svc.Condition[ConditionFlag.Mounted] && !Svc.Condition[ConditionFlag.RidingPillion])
+                return false;
+
+            if (IsVnavmeshPathing())
+            {
+                Svc.Log.Info("[YABOT][AutoDismount] Skipping: vnavmesh is actively pathing");
+                return false;
+            }
+
+            if (!IsPlayerMount())
+            {
+                Svc.Log.Info("[YABOT][AutoDismount] Skipping: not a real player mount");
+                return false;
+            }
+
+            Svc.Log.Info($"[YABOT][AutoDismount] Auto-dismounting: action {actionID} blocked while mounted (status {actionStatus})");
+
             try
             {
-                var actionStatus = self->GetActionStatus(actionType, actionID);
-                if (actionStatus == 579)
-                {
-                    var isMounted = Svc.Condition[ConditionFlag.Mounted];
-                    var isRidingPillion = Svc.Condition[ConditionFlag.RidingPillion];
-
-                    if (isMounted || isRidingPillion)
-                    {
-                        if (IsVnavmeshPathing())
-                        {
-                            Svc.Log.Info("[YABOT][AutoDismount] Skipping: vnavmesh is actively pathing");
-                            return useActionHook!.Original(self, actionType, actionID, targetID, a4, a5, a6, a7);
-                        }
-
-                        if (!IsPlayerMount())
-                        {
-                            Svc.Log.Info("[YABOT][AutoDismount] Skipping: not a real player mount");
-                            return useActionHook!.Original(self, actionType, actionID, targetID, a4, a5, a6, a7);
-                        }
-
-                        Svc.Log.Info($"[YABOT][AutoDismount] Auto-dismounting: action {actionID} blocked while mounted (status {actionStatus})");
-
-                        try
-                        {
-                            // 0xE0000000 = InvalidGameObjectId (self/no-target) - matches the manual dismount keybind path
-                            self->UseAction(ActionType.GeneralAction, 9, 0xE0000000, 0, 0, 0, null);
-                        }
-                        catch (Exception ex)
-                        {
-                            Svc.Log.Error(ex, "[YABOT][AutoDismount] Error during dismount action");
-                        }
-
-                        // Don't run the original blocked action - it will fail anyway
-                        return false;
-                    }
-                }
+                // 0xE0000000 = InvalidGameObjectId (self/no-target) - matches the manual dismount keybind path
+                am->UseAction(ActionType.GeneralAction, 9, 0xE0000000, 0, 0, 0, null);
             }
             catch (Exception ex)
             {
-                Svc.Log.Error(ex, "[YABOT][AutoDismount] Error in UseAction hook - executing original action anyway");
+                Svc.Log.Error(ex, "[YABOT][AutoDismount] Error during dismount action");
             }
 
-            // CRITICAL: always call Original with untouched arguments on the default path
-            return useActionHook!.Original(self, actionType, actionID, targetID, a4, a5, a6, a7);
+            // swallow the blocked action - it will fail anyway
+            return true;
         }
 
         private bool IsVnavmeshPathing()

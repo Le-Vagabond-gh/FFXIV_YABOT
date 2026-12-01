@@ -13,5 +13,6 @@ namespace YABOT.FeaturesSetup
         PluginMods,
         CosmicExploration,
         Events,
+        BLU,
     }
 }
