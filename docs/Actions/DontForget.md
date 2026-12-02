@@ -6,6 +6,7 @@ Sub-features:
 - **Auto Peloton / Sprint** - applied after moving for 2+ seconds (Peloton on Phys Ranged, Sprint on anyone, skipped if a speed buff is already up). In PvP, Sprint is reapplied 1 second after your last action whenever you are moving, in combat too, and never while Guard is up.
 - **Auto Summon Pet** - Summoner→Carbuncle, Scholar→Fairy, when standing still. Optional "summon in combat after death" gate (only re-summons if raised within the last 15 seconds).
 - **Auto Tank Stance** - PLD/WAR/DRK/GNB stance auto-applied when standing still without it. in 8-man duties (trials, raids) it fires once per zone, so you can toggle it off as offtank; re-fires after a raise if the stance was still up when you died.
+- **Auto Basic Instinct** - Blue Mage: cast when standing still, alone in a duty (no party), with Mighty Guard up. out of combat only, or within 15 seconds of a raise with the "summon in combat after death" option.
 - **Auto Gathering Buffs** - MIN/BTN/FSH: Prospect/Triangulate, Sneak, and Truth of Mountains/Forests/Oceans (Truth only on home world). 2-second cooldown to avoid toggle spam.
 - **Auto Gysahl Greens** - re-feeds your chocobo when its timer drops below 15 minutes (off by default).
 - **Chocobo Stance Keeper** - enforces a chosen Free/Attacker/Defender/Healer stance on the chocobo companion.
@@ -19,6 +20,6 @@ Sub-features:
 - `/yabot dontforget peloton` - flip the `Peloton` option.
 - `/yabot dontforget autosprint off` - set explicitly.
 
-Option names match the config field names (case-insensitive): `scholar`, `summoner`, `summonincombatafterdeath`, `tankstance`, `gatheringbuffs`, `autoswitchgatherer`, `peloton`, `autosprint`, `autogysahlgreens`. `ChocoboStanceOption` is not exposed (multi-valued, use the config UI).
+Option names match the config field names (case-insensitive): `scholar`, `summoner`, `summonincombatafterdeath`, `tankstance`, `basicinstinct`, `gatheringbuffs`, `autoswitchgatherer`, `peloton`, `autosprint`, `autogysahlgreens`. `ChocoboStanceOption` is not exposed (multi-valued, use the config UI).
 
 Originally a standalone plugin (`ffxiv_dontforget`); folded into YABOT.

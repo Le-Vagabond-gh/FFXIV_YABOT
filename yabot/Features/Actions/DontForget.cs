@@ -33,6 +33,7 @@ namespace YABOT.Features.Actions
             public bool Summoner = true;
             public bool SummonInCombatAfterDeath = true;
             public bool TankStance = true;
+            public bool BasicInstinct = true;
             public bool GatheringBuffs = true;
             public bool AutoSwitchGatherer = true;
             public bool Peloton = true;
@@ -52,6 +53,7 @@ namespace YABOT.Features.Actions
         private const uint GysahlGreens = 4868;
         private const uint IronWill = 28, Defiance = 48, Grit = 3629, RoyalGuard = 16142;
         private const uint IronWillStatus = 79, DefianceStatus = 91, GritStatus = 743, RoyalGuardStatus = 1833;
+        private const uint BasicInstinct = 23276, BasicInstinctStatus = 2498, MightyGuardStatus = 1719;
         private const uint Sneak = 304, Prospect = 227, Triangulate = 210;
         private const uint TruthOfMountains = 238, TruthOfForests = 221, TruthOfOceans = 7911;
         private const uint SneakStatus = 47, ProspectStatus = 225, TriangulateStatus = 217;
@@ -79,6 +81,7 @@ namespace YABOT.Features.Actions
         private const double PvPSprintDelaySeconds = 1;
         private DateTime lastStanceAction = DateTime.MinValue;
         private DateTime lastTankStanceAction = DateTime.MinValue;
+        private DateTime lastBasicInstinctAction = DateTime.MinValue;
         private DateTime playerRaisedTimestamp = DateTime.MinValue;
         private bool wasUnconscious;
         private bool wasInCombat;
@@ -263,6 +266,18 @@ namespace YABOT.Features.Actions
                         }
                     }
 
+                    // BLU solo in a duty with Mighty Guard up: Basic Instinct removes its damage penalty.
+                    // 3s cooldown covers the 2s cast plus the delay before the status shows up
+                    if (Config.BasicInstinct && Player.IsInDuty && Svc.Party.Length <= 1
+                        && (DateTime.Now - lastBasicInstinctAction).TotalSeconds >= 3
+                        && player.StatusList.Any(x => x.StatusId == MightyGuardStatus)
+                        && !player.StatusList.Any(x => x.StatusId == BasicInstinctStatus)
+                        && am->GetActionStatus(ActionType.Action, BasicInstinct) == 0)
+                    {
+                        am->UseAction(ActionType.Action, BasicInstinct);
+                        lastBasicInstinctAction = DateTime.Now;
+                    }
+
                     // Auto gathering buffs (MIN/BTN/FSH) when standing still, with 2-second cooldown
                     if (Config.GatheringBuffs && (classJobId is 16 or 17 or 18)
                         && (DateTime.Now - lastGatheringAction).TotalSeconds >= 2)
@@ -444,6 +459,10 @@ namespace YABOT.Features.Actions
             if (ImGui.Checkbox("Tank - Auto Tank Stance", ref Config.TankStance)) hasChanged = true;
             if (ImGui.IsItemHovered())
                 ImGui.SetTooltip("Automatically enables tank stance when standing still.\nIn 8-man duties: once per zone (re-fires after a raise if it was up when you died).");
+
+            if (ImGui.Checkbox("Blue Mage - Basic Instinct", ref Config.BasicInstinct)) hasChanged = true;
+            if (ImGui.IsItemHovered())
+                ImGui.SetTooltip("Casts Basic Instinct when standing still, alone in a duty,\nwith Mighty Guard up.");
 
             if (ImGui.Checkbox("Gatherer - Auto Buffs", ref Config.GatheringBuffs)) hasChanged = true;
             if (ImGui.IsItemHovered())
