@@ -161,7 +161,7 @@ internal partial class MainWindow : Window
                         }
                         else
                         {
-                            DrawFeatures(P.Features.Where(x => x.InCategory(type)).ToArray(), header: match.Label);
+                            DrawFeatures(P.Features.Where(x => x.InCategory(type)).ToArray(), header: match.Label, category: type);
                         }
                     }
                 }
@@ -218,7 +218,7 @@ internal partial class MainWindow : Window
         ImGui.Spacing();
     }
 
-    private static void DrawFeatures(IEnumerable<BaseFeature> features, string header)
+    private static void DrawFeatures(IEnumerable<BaseFeature> features, string header, FeatureType? category = null)
     {
         var list = features as BaseFeature[] ?? features.ToArray();
         if (list.Length == 0) return;
@@ -233,11 +233,18 @@ internal partial class MainWindow : Window
         {
             // CommandFeatures are documented in the command table; they don't have a checkbox toggle.
             // Those exposing extra options still get their config tree drawn here.
-            if (feature is CommandFeature)
+            // One without options only gets an info line, and only in its additional categories.
+            if (feature is CommandFeature cf)
             {
-                if (!feature.HasConfigUI) continue;
-                var cfgChanged = false;
-                feature.DrawConfig(ref cfgChanged);
+                if (feature.HasConfigUI)
+                {
+                    var cfgChanged = false;
+                    feature.DrawConfig(ref cfgChanged);
+                }
+                else if (category is { } c && feature.AdditionalCategories.Contains(c))
+                    ImGui.TextUnformatted($"{feature.Name} - {cf.Command} (always on)");
+                else
+                    continue;
                 ImGui.Spacing();
                 ImGui.TextWrapped(feature.Description);
                 ImGui.Separator();
