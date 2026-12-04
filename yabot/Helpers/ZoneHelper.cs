@@ -1,4 +1,5 @@
 using ECommons.DalamudServices;
+using ECommons.GameHelpers;
 using Lumina.Excel.Sheets;
 using System.Collections.Generic;
 
@@ -16,13 +17,13 @@ public static class ZoneHelper
     private static readonly HashSet<uint> OccultFieldMapIds = new() { 967, 1135, 1244 };
 
     public static bool IsInsideForkedTower() =>
-        IsOccultCrescent() && !OccultFieldMapIds.Contains(Svc.ClientState.MapId);
+        IsOccultCrescent() && !OccultFieldMapIds.Contains(Content.MapID);
 
-    public static bool IsOccultCrescent() => IsOccultCrescent(Svc.ClientState.TerritoryType);
+    public static bool IsOccultCrescent() => IsOccultCrescent(Content.TerritoryID);
 
     public static bool IsOccultCrescent(uint territoryId) => HasIntendedUse(territoryId, OccultCrescentIntendedUse);
 
-    public static bool IsDeepDungeon() => IsDeepDungeon(Svc.ClientState.TerritoryType);
+    public static bool IsDeepDungeon() => IsDeepDungeon(Content.TerritoryID);
 
     public static bool IsDeepDungeon(uint territoryId) => HasIntendedUse(territoryId, DeepDungeonIntendedUse);
 

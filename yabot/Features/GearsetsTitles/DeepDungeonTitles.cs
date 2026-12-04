@@ -1,4 +1,5 @@
 using Dalamud.Bindings.ImGui;
+using ECommons.GameHelpers;
 using ECommons.DalamudServices;
 using Dalamud.Plugin.Services;
 using Lumina.Excel.Sheets;
@@ -102,7 +103,7 @@ namespace YABOT.Features.GearsetsTitles
             Svc.Framework.Update += OnUpdate;
             Svc.ClientState.ClassJobChanged += OnClassJobChanged;
             Svc.ClientState.Logout += OnLogout;
-            OnTerritoryChanged(Svc.ClientState.TerritoryType);
+            OnTerritoryChanged(Content.TerritoryID);
             base.Enable();
         }
 
@@ -205,7 +206,7 @@ namespace YABOT.Features.GearsetsTitles
         // the job can still be changed inside a PvP zone (Wolves' Den Pier, before a match starts)
         private void OnClassJobChanged(uint classJobId)
         {
-            if (IsMakaiZone(Svc.ClientState.TerritoryType)) makaiPending = true;
+            if (IsMakaiZone(Content.TerritoryID)) makaiPending = true;
         }
 
         // retried from OnUpdate until the character is seen wearing the title: the request is

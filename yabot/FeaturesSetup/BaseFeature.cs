@@ -1,4 +1,5 @@
 using System;
+using ECommons.GameHelpers;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -342,7 +343,7 @@ public abstract class BaseFeature
     public unsafe bool ZoneHasFlight()
     {
         if (Svc.Objects.LocalPlayer is null) return false;
-        var territory = Svc.Data.Excel.GetSheet<TerritoryType>()?.GetRow(Svc.ClientState.TerritoryType);
+        var territory = Svc.Data.Excel.GetSheet<TerritoryType>()?.GetRow(Content.TerritoryID);
         return territory?.TerritoryIntendedUse.RowId is 1 or 47 or 49;
     }
 }

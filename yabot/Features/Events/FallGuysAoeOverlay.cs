@@ -76,7 +76,7 @@ public unsafe class FallGuysAoeOverlay : BaseFeature
     }
 
     public override bool DrawConditions() =>
-        Svc.ClientState.TerritoryType == TerritoryId && !Svc.Condition[ConditionFlag.BetweenAreas] && Player.Available;
+        Content.TerritoryID == TerritoryId && !Svc.Condition[ConditionFlag.BetweenAreas] && Player.Available;
 
     private void ActionEffectDetour(uint casterEntityId, Character* casterPtr, Vector3* targetPos, ActionEffectHandler.Header* header, ActionEffectHandler.TargetEffects* effects, GameObjectId* targetEntityIds)
     {

@@ -90,7 +90,7 @@ namespace YABOT.Features.OccultCrescent
         }
 
         public override bool DrawConditions() =>
-            Svc.ClientState.TerritoryType is SouthHornTerritoryId or NorthHornTerritoryId
+            Content.TerritoryID is SouthHornTerritoryId or NorthHornTerritoryId
             && Player.Object != null
             && Svc.GameGui.GetAddonByName("AreaMap") != IntPtr.Zero;
 

@@ -1,4 +1,5 @@
 using Dalamud.Game.Addon.Lifecycle;
+using ECommons.GameHelpers;
 using Dalamud.Game.Addon.Lifecycle.AddonArgTypes;
 using Dalamud.Game.ClientState.Conditions;
 using Dalamud.Memory;
@@ -89,7 +90,7 @@ namespace YABOT.Features.Actions
         {
             if (value != 0)
             {
-                var zone = Svc.Data.GetExcelSheet<TerritoryType>().Where(x => x.RowId == Svc.ClientState.TerritoryType).First();
+                var zone = Svc.Data.GetExcelSheet<TerritoryType>().Where(x => x.RowId == Content.TerritoryID).First();
                 if (zone.ExVersion.RowId == 0 && Config.ExcludeARR) return;
                 if (zone.ExVersion.RowId == 1 && Config.ExcludeHW) return;
                 if (zone.ExVersion.RowId == 2 && Config.ExcludeSB) return;

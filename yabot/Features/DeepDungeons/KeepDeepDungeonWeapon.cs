@@ -1,4 +1,5 @@
 using Dalamud.Hooking;
+using ECommons.GameHelpers;
 using ECommons.DalamudServices;
 using FFXIVClientStructs.FFXIV.Client.Game.Character;
 using FFXIVClientStructs.FFXIV.Client.Game.Control;
@@ -87,7 +88,7 @@ namespace YABOT.Features.DeepDungeons
             {
                 if (skipGameObject == 0 && (uint)slot < 2 && IsLocalPlayer(drawData))
                 {
-                    var territory = Svc.ClientState.TerritoryType;
+                    var territory = Content.TerritoryID;
                     // Lobbies count as inside: they show the deep dungeon model too.
                     if (ZoneHelper.GetDeepDungeon(territory) == ZoneHelper.DeepDungeonKind.None)
                     {

@@ -1,4 +1,5 @@
 using Dalamud.Game.Config;
+using ECommons.GameHelpers;
 using ECommons.DalamudServices;
 using YABOT.FeaturesSetup;
 
@@ -19,7 +20,7 @@ namespace YABOT.Features.Other
 
         public override void Enable()
         {
-            wasInDiadem = Svc.ClientState.TerritoryType == DiademTerritoryId;
+            wasInDiadem = Content.TerritoryID == DiademTerritoryId;
             if (wasInDiadem)
                 EnableAutoFaceTarget();
 

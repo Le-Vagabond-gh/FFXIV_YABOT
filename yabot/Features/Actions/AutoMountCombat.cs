@@ -1,4 +1,5 @@
 using Dalamud.Game.Addon.Lifecycle;
+using ECommons.GameHelpers;
 using Dalamud.Game.Addon.Lifecycle.AddonArgTypes;
 using Dalamud.Game.ClientState.Conditions;
 using Dalamud.Game.ClientState.Keys;
@@ -207,9 +208,9 @@ namespace YABOT.Features.Actions
             if (Svc.Condition[ConditionFlag.BetweenAreas] || Svc.Condition[ConditionFlag.BetweenAreas51]) return false;
             if (Config.DisableInFates && FateManager.Instance()->CurrentFate != null) return false;
             if (Svc.Condition[ConditionFlag.Mounted]) return true;
-            if (!Svc.Data.GetExcelSheet<TerritoryType>().First(x => x.RowId == Svc.ClientState.TerritoryType).Mount) return false;
+            if (!Svc.Data.GetExcelSheet<TerritoryType>().First(x => x.RowId == Content.TerritoryID).Mount) return false;
 
-            var territory = Svc.Data.GetExcelSheet<TerritoryType>().First(x => x.RowId == Svc.ClientState.TerritoryType);
+            var territory = Svc.Data.GetExcelSheet<TerritoryType>().First(x => x.RowId == Content.TerritoryID);
 
             if (Config.ExcludePvP && Svc.ClientState.IsPvPExcludingDen)
             {
