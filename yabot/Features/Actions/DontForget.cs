@@ -272,6 +272,8 @@ namespace YABOT.Features.Actions
                         && (DateTime.Now - lastBasicInstinctAction).TotalSeconds >= 3
                         && player.StatusList.Any(x => x.StatusId == MightyGuardStatus)
                         && !player.StatusList.Any(x => x.StatusId == BasicInstinctStatus)
+                        // only meant for duties built for a party, Masked Carnival is a 1-player duty
+                        && Content.ContentFinderConditionRow?.ContentMemberType.ValueNullable?.MembersPerParty > 1
                         && am->GetActionStatus(ActionType.Action, BasicInstinct) == 0)
                     {
                         am->UseAction(ActionType.Action, BasicInstinct);
