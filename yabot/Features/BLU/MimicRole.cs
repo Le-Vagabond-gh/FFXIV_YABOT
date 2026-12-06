@@ -17,7 +17,6 @@ namespace YABOT.Features.BLU
         private const string CommandName = "/mimic";
         private const string OriginalPluginName = "mimicryHelper";
         private const uint AethericMimicry = 18322;
-        private const uint BlueMageJobId = 36;
 
         // ClassJob.Role: 1 tank, 2 melee dps, 3 ranged dps, 4 healer
         private static readonly Dictionary<string, byte[]> Roles = new()
@@ -80,11 +79,10 @@ namespace YABOT.Features.BLU
                 var me = Svc.Objects.LocalPlayer;
                 if (me == null) return;
 
-                // a blue mage has a dps role but gives no mimicry
+                // a blue mage has a dps role, so it counts for d
                 var target = Svc.Objects.OfType<IPlayerCharacter>()
                     .Where(p => p.GameObjectId != me.GameObjectId
                         && p.ClassJob.IsValid
-                        && p.ClassJob.RowId != BlueMageJobId
                         && roles.Contains(p.ClassJob.Value.Role))
                     .MinBy(p => Vector3.DistanceSquared(p.Position, me.Position));
 
