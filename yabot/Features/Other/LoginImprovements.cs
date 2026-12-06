@@ -1,4 +1,5 @@
-﻿using Dalamud.Game.Addon.Lifecycle;
+﻿using YABOT.Helpers;
+using Dalamud.Game.Addon.Lifecycle;
 using Dalamud.Plugin.Services;
 using Dalamud.Game.Addon.Lifecycle.AddonArgTypes;
 using Dalamud.Game.Config;
@@ -1746,14 +1747,8 @@ namespace YABOT.Features.Other
         private bool DrawEmoteCombo(string label, uint selectedEmoteId, Action<uint?> onSelected)
         {
             var changed = false;
-            // Read before BeginCombo consumes it; a -1 width inside the auto-resizing popup makes it
-            // snap for a frame when it opens (same fix as GearsetTitles.DrawTitleCombo).
-            var width = ImGui.CalcItemWidth();
-            if (ImGui.BeginCombo(label, GetSelectedName(selectedEmoteId)))
+            if (ImGuiHelper.BeginSearchCombo(label, GetSelectedName(selectedEmoteId), ref emoteSearchFilter))
             {
-                ImGui.SetNextItemWidth(width - ImGui.GetStyle().FramePadding.X * 2);
-                ImGui.InputTextWithHint($"##EmoteFilter{label}", "Search...", ref emoteSearchFilter, 256);
-
                 var hasFilter = !string.IsNullOrEmpty(emoteSearchFilter);
 
                 if (ImGui.Selectable("None", selectedEmoteId == 0))
@@ -1767,7 +1762,7 @@ namespace YABOT.Features.Other
 
                 foreach (var (rowId, name, icon, category) in list)
                 {
-                    if (hasFilter && !name.Contains(emoteSearchFilter, StringComparison.OrdinalIgnoreCase))
+                    if (!ImGuiHelper.Matches(name, emoteSearchFilter))
                         continue;
 
                     if (!hasFilter && category != lastCategory)

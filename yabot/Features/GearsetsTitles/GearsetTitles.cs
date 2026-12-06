@@ -166,16 +166,9 @@ namespace YABOT.Features.GearsetsTitles
         {
             var changed = false;
             var preview = titleId < 0 ? inheritLabel : TitleName(titleId);
-            // Read before BeginCombo consumes it. The combo popup auto-resizes, so a -1 width on the
-            // filter would be measured against whatever size the popup had last frame instead of its
-            // final one, and the popup visibly snaps for a frame when it opens.
-            var width = ImGui.CalcItemWidth();
 
-            if (ImGui.BeginCombo(id, preview))
+            if (ImGuiHelper.BeginSearchCombo(id, preview, ref titleFilter))
             {
-                ImGui.SetNextItemWidth(width - ImGui.GetStyle().FramePadding.X * 2);
-                ImGui.InputTextWithHint($"{id}_filter", "Search...", ref titleFilter, 256);
-                var hasFilter = !string.IsNullOrEmpty(titleFilter);
 
                 if (ImGui.Selectable($"{inheritLabel}##{id}_inherit", titleId < 0)) { titleId = InheritValue; changed = true; }
                 if (ImGui.Selectable($"(no title)##{id}_none", titleId == 0)) { titleId = 0; changed = true; }
@@ -186,7 +179,7 @@ namespace YABOT.Features.GearsetsTitles
 
                 foreach (var (rowId, name) in titles)
                 {
-                    if (hasFilter && !name.Contains(titleFilter, StringComparison.OrdinalIgnoreCase)) continue;
+                    if (!ImGuiHelper.Matches(name, titleFilter)) continue;
                     if (ImGui.Selectable($"{name}##{id}_{rowId}", titleId == rowId)) { titleId = rowId; changed = true; }
                 }
 

@@ -269,10 +269,9 @@ namespace YABOT.Features.OccultCrescent
 
             var iconSize = ImGui.GetFontSize() * 2.2f;
             var clicked = false;
-            if (iconId != 0 && ThreadLoadImageHandler.TryGetIconTextureWrap(iconId, false, out var tex) && tex != null)
+            var cursorStart = ImGui.GetCursorScreenPos();
+            if (ImGuiHelper.Icon(iconId, iconSize))
             {
-                var cursorStart = ImGui.GetCursorScreenPos();
-                ImGui.Image(tex.Handle, new Vector2(iconSize, iconSize));
                 var iconMax = cursorStart + new Vector2(iconSize, iconSize);
                 if (isRunning)
                 {

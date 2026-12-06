@@ -1,3 +1,4 @@
+using YABOT.Helpers;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Game.Chat;
 using Dalamud.Hooking;
@@ -1237,9 +1238,8 @@ namespace YABOT.Features.DeepDungeons
 
         private static void DrawIcon(uint iconId, float iconSize)
         {
-            if (iconId != 0 && ThreadLoadImageHandler.TryGetIconTextureWrap(iconId, false, out var tex) && tex != null)
-                ImGui.Image(tex.Handle, new Vector2(iconSize, iconSize));
-            else
+            // keeps the row's layout while the icon loads
+            if (!ImGuiHelper.Icon(iconId, iconSize))
                 ImGui.Dummy(new Vector2(iconSize, iconSize));
         }
 
