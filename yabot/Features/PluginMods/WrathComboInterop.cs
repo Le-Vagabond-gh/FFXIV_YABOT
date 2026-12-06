@@ -77,6 +77,37 @@ namespace YABOT.Features.PluginMods
             return false;
         }
 
+        // WrathCombo's GetAdjustedActionId hook swaps a pressed action for its own pick. this runs the press
+        // with that hook paused, and just runs it when Wrath is absent or already not replacing
+        public static bool WithActionReplacerPaused(Func<bool> press)
+        {
+            var hook = ActiveActionHook();
+            hook?.GetType().GetMethod("Disable")?.Invoke(hook, null);
+            try
+            {
+                return press();
+            }
+            finally
+            {
+                hook?.GetType().GetMethod("Enable")?.Invoke(hook, null);
+            }
+        }
+
+        private static object? ActiveActionHook()
+        {
+            try
+            {
+                if (!TryGetWrath(out var pl)) return null;
+                var hook = pl.GetStaticFoP<object>(ServiceType, "ActionReplacer")?.GetFoP<object>("getActionHook");
+                return hook != null && hook.GetFoP<bool>("IsEnabled") ? hook : null;
+            }
+            catch (Exception ex)
+            {
+                Svc.Log.Warning($"[WrathComboInterop] action hook lookup failed: {ex.Message}");
+                return null;
+            }
+        }
+
         public static void SaveConfig()
         {
             try
