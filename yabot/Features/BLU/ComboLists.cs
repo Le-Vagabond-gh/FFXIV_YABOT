@@ -70,8 +70,13 @@ namespace YABOT.Features.BLU
             // false: each press casts the first entry that can go out
             // true: each press casts the next entry, in order
             public bool Sequence;
-            // the list only runs with this role's status up. without it the press is a normal one
+            // the list only runs with the status of one of these roles up, and always when there is none.
+            // without it the press is a normal one
+            public List<Role> Roles = new();
+
+            // 42.27 saved a single role here: still read, moved into Roles on load, never written back
             public Role Role;
+            public bool ShouldSerializeRole() => false;
             public List<Entry> Entries = new();
         }
 
@@ -116,6 +121,11 @@ namespace YABOT.Features.BLU
         public override void Enable()
         {
             Config = LoadConfig<Configs>() ?? new Configs();
+            foreach (var list in Config.Lists.Where(l => l.Role != Role.None))
+            {
+                if (!list.Roles.Contains(list.Role)) list.Roles.Add(list.Role);
+                list.Role = Role.None;
+            }
             UseActionHook.Subscribe(OnUseAction);
             Svc.Framework.Update += OnUpdate;
             ActionEffect.ActionEffectEvent += OnActionEffect;
@@ -140,7 +150,7 @@ namespace YABOT.Features.BLU
                 return false;
 
             // a spell can carry one list per role: the one for the role you are in goes before the one without a role
-            var list = Config.Lists.Where(l => l.Enabled && l.Trigger == id && RoleUp(l.Role)).MaxBy(l => l.Role != Role.None);
+            var list = Config.Lists.Where(l => l.Enabled && l.Trigger == id && RoleUp(l)).MaxBy(l => l.Roles.Count > 0);
             if (list == null) return false;
 
             _armed = list;
@@ -148,8 +158,9 @@ namespace YABOT.Features.BLU
             return true;
         }
 
-        private static bool RoleUp(Role role) =>
-            role == Role.None || (Svc.Objects.LocalPlayer is { } me && Remaining(me, RoleStatus[(int)role], null) > 0);
+        private static bool RoleUp(ComboList list) =>
+            list.Roles.Count == 0
+            || (Svc.Objects.LocalPlayer is { } me && list.Roles.Any(role => Remaining(me, RoleStatus[(int)role], null) > 0));
 
         // an edited list makes the step index and a held press stale
         protected override void ConfigChanged()

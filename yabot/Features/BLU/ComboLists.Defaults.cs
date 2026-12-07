@@ -8,13 +8,14 @@ namespace YABOT.Features.BLU
     {
         private const uint GoblinPunch = 34563, SonicBoom = 18308, WingedReprobation = 34576;
 
-        // tank setup: cooldowns first, then the debuffs and damage over time, Goblin Punch as the filler
+        // tank setup: Mortal Flame on a boss, cooldowns, then the debuffs and damage over time, Goblin Punch as the filler
         private static ComboList DefaultTankGoblinPunch() => new()
         {
             Trigger = GoblinPunch,
-            Role = Role.Tank,
+            Roles = { Role.Tank },
             Entries =
             {
+                Spell(34579, Missing(ConditionKind.TargetStatus, MortalFlameStatus), new Condition { Kind = ConditionKind.TargetIsBoss }), // Mortal Flame
                 Spell(23290), // Nightbloom
                 Spell(11426), // Feather Rain
                 Spell(18325), // J Kick
@@ -23,11 +24,11 @@ namespace YABOT.Features.BLU
                 Spell(11388, Missing(ConditionKind.TargetStatus, 1715), Within(8)), // Bad Breath -> Malodorous
                 Spell(7562, new Condition { Kind = ConditionKind.Mp, Value = 75 }), // Lucid Dreaming
                 Spell(34567, Missing(ConditionKind.TargetStatus, 3712, mine: true), Within(10)), // Breath of Magic
-                Spell(34579, Missing(ConditionKind.TargetStatus, MortalFlameStatus), new Condition { Kind = ConditionKind.TargetIsBoss }), // Mortal Flame
                 Spell(18320, Missing(ConditionKind.MyStatus, 2120)), // Devour -> HP Boost
                 Spell(11386, Missing(ConditionKind.TargetStatus, 1714, mine: true)), // Song of Torment -> Bleeding
                 // out of melee range, where Goblin Punch can't reach
-                Spell(18298, new Condition { Kind = ConditionKind.TargetDistance, Above = true, Value = 3 }), // Electrogenesis
+                Spell(18298, Beyond(3)), // Electrogenesis
+                Spell(SonicBoom, Beyond(3)),
             },
         };
 
@@ -36,7 +37,7 @@ namespace YABOT.Features.BLU
         private static ComboList DefaultDpsSonicBoom() => new()
         {
             Trigger = SonicBoom,
-            Role = Role.Dps,
+            Roles = { Role.Dps },
             Entries =
             {
                 Spell(23275), // The Rose of Destruction
@@ -55,7 +56,7 @@ namespace YABOT.Features.BLU
         {
             Trigger = WingedReprobation,
             Sequence = true,
-            Role = Role.Dps,
+            Roles = { Role.Dps },
             Entries =
             {
                 Spell(18309), // Whistle
@@ -140,6 +141,9 @@ namespace YABOT.Features.BLU
 
         private static Condition Missing(ConditionKind kind, uint status, bool mine = false) =>
             new() { Kind = kind, Status = status, Mine = mine };
+
+        private static Condition Beyond(float yalms) =>
+            new() { Kind = ConditionKind.TargetDistance, Above = true, Value = yalms };
 
         private static Condition Within(float yalms) =>
             new() { Kind = ConditionKind.TargetDistance, Value = yalms };

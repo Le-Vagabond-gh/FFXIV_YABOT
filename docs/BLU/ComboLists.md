@@ -11,7 +11,7 @@ In the feature's settings, pick the spell the list hangs off with "New list on s
 
 "Base spell" moves a list to another spell, keeping its content.
 
-"Role" limits a list to one way of playing Blue Mage. The list then only runs while you have the matching status, and its spell is cast as usual the rest of the time:
+"Roles" limits a list to some ways of playing Blue Mage. Tick one or several: the list then only runs while you have the status of one of them, and its spell is cast as usual the rest of the time. The same list can serve as DPS and as healer, for example.
 
 - None: the list always runs
 - Tank: Mighty Guard is up
@@ -20,11 +20,13 @@ In the feature's settings, pick the spell the list hangs off with "New list on s
 
 The ready-made lists come with their role set.
 
+Two lists on the same spell can't share a role: a role held by another list of that spell is greyed out.
+
 A spell can carry one list per role, a tank list and a DPS list on the same button for example. The list of the role you are in goes before the one without a role.
 
 The buttons at the top add a ready-made list that you can then edit. Each is greyed out while its spell already has a list for that role.
 
-- "Create default tank Goblin Punch list": cooldowns first, then debuffs and damage over time, Goblin Punch the rest of the time
+- "Create default tank Goblin Punch list": Mortal Flame on a boss, cooldowns, then debuffs and damage over time, Goblin Punch the rest of the time, with Electrogenesis and Sonic Boom when the target is out of melee range
 - "Create default DPS Winged Reprobation opener": a sequence list with the Winged Reprobation Moon Flute opener, from Whistle and Tingle before the pull to Phantom Flurry
 - "Create default DPS Sonic Boom list": what to cast between two Moon Flute bursts. The Rose of Destruction on cooldown, Whistle and Tingle before each Winged Reprobation, Song of Torment and your damage over time kept up, Sonic Boom the rest of the time
 

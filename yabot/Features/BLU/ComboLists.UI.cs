@@ -21,6 +21,7 @@ namespace YABOT.Features.BLU
         private static readonly string[] StatusCompareLabels = { "missing or under", "up for more than" };
         private static readonly string[] ValueCompareLabels = { "at or below", "above" };
         private static readonly string[] TypeLabels = { "Priority", "Sequence" };
+        private static readonly string[] RoleNames = { "None", "Tank", "DPS", "Healer" };
         private static readonly string[] RoleLabels = { "None", "Tank: Mighty Guard up", "DPS: DPS mimicry up", "Healer: healer mimicry up" };
         private static readonly string[] BossCompareLabels = { "is a boss", "is not a boss" };
         private static readonly string[] SpellCompareLabels = { "is ready", "is on cooldown" };
@@ -99,7 +100,7 @@ namespace YABOT.Features.BLU
             {
                 var list = Config.Lists[i];
                 ImGui.PushID(i);
-                if (ImGui.TreeNode($"{ActionName(list.Trigger)}{(list.Role == Role.None ? "" : $" ({list.Role})")}###list"))
+                if (ImGui.TreeNode($"{ActionName(list.Trigger)}{(list.Roles.Count == 0 ? "" : $" ({RolesText(list)})")}###list"))
                 {
                     if (list.Sequence)
                     {
@@ -131,26 +132,40 @@ namespace YABOT.Features.BLU
                         hasChanged = true;
                     }
                     ImGui.SameLine();
-                    var role = (int)list.Role;
                     ImGui.SetNextItemWidth(190);
-                    if (ImGui.BeginCombo("Role", RoleLabels[role]))
+                    if (ImGui.BeginCombo("Roles", RolesText(list)))
                     {
-                        for (var r = 0; r < RoleLabels.Length; r++)
+                        // one list per spell and role: what the spell's other lists hold can't be picked,
+                        // and that goes for "no role" too
+                        var noneHeld = Taken(list.Trigger, Role.None, list);
+                        if (ImGui.Selectable(RoleLabels[0], list.Roles.Count == 0, noneHeld ? ImGuiSelectableFlags.Disabled : ImGuiSelectableFlags.None))
                         {
-                            // one list per spell and role: the roles its other lists hold can't be picked
-                            var held = r != role && Taken(list.Trigger, (Role)r);
-                            if (!ImGui.Selectable(RoleLabels[r], r == role, held ? ImGuiSelectableFlags.Disabled : ImGuiSelectableFlags.None)) continue;
-                            list.Role = (Role)r;
+                            list.Roles.Clear();
+                            hasChanged = true;
+                        }
+
+                        for (var r = 1; r < RoleLabels.Length; r++)
+                        {
+                            var role = (Role)r;
+                            var has = list.Roles.Contains(role);
+                            // unticking the last one leaves the list without a role
+                            var blocked = has ? noneHeld && list.Roles.Count == 1 : Taken(list.Trigger, role, list);
+                            var flags = ImGuiSelectableFlags.DontClosePopups | (blocked ? ImGuiSelectableFlags.Disabled : ImGuiSelectableFlags.None);
+                            if (!ImGui.Selectable(RoleLabels[r], has, flags)) continue;
+
+                            if (has) list.Roles.Remove(role);
+                            else list.Roles.Add(role);
+                            list.Roles.Sort();
                             hasChanged = true;
                         }
                         ImGui.EndCombo();
                     }
-                    if (ImGui.IsItemHovered()) ImGui.SetTooltip("The list only runs while you have that status.\nWithout it, the spell is cast as usual.");
+                    if (ImGui.IsItemHovered()) ImGui.SetTooltip("The list only runs while you have the status of one of its roles.\nWithout it, the spell is cast as usual.");
                     ImGui.SameLine();
                     if (DeleteButton("##rmList", FontAwesomeIcon.TrashAlt, "list")) removeList = i;
                     ImGui.SameLine();
                     Icon(ActionRow(list.Trigger).Icon);
-                    if (Picker("Base spell", ActionName(list.Trigger), 200, FreeSpells(list.Role), out var moved))
+                    if (Picker("Base spell", ActionName(list.Trigger), 200, FreeSpells(list), out var moved))
                     {
                         list.Trigger = moved;
                         hasChanged = true;
@@ -167,7 +182,7 @@ namespace YABOT.Features.BLU
                 hasChanged = true;
             }
 
-            if (Picker("##addList", "New list on spell...", 200, FreeSpells(Role.None), out var trigger))
+            if (Picker("##addList", "New list on spell...", 200, FreeSpells(null), out var trigger))
             {
                 Config.Lists.Add(new ComboList { Trigger = trigger });
                 hasChanged = true;
@@ -192,7 +207,7 @@ namespace YABOT.Features.BLU
             var clicked = ImGui.Button(room + label);
             ImGui.EndDisabled();
             if (taken && ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
-                ImGui.SetTooltip($"{ActionName(trigger)} already has a {role} list");
+                ImGui.SetTooltip($"{ActionName(trigger)} already has a {RoleNames[(int)role]} list");
 
             if (ThreadLoadImageHandler.TryGetIconTextureWrap(iconId, false, out var tex) && tex != null)
                 ImGui.GetWindowDrawList().AddImage(tex.Handle, pos, pos + new Vector2(height, height));
@@ -201,12 +216,19 @@ namespace YABOT.Features.BLU
             return clicked;
         }
 
-        private bool Taken(uint trigger, Role role) =>
-            Config.Lists.Any(l => l.Trigger == trigger && l.Role == role);
+        private static string RolesText(ComboList list) =>
+            list.Roles.Count == 0 ? RoleNames[0] : string.Join(", ", list.Roles.Select(r => RoleNames[(int)r]));
 
-        // one list per spell and role: the spells that don't carry a list for that role yet
-        private IEnumerable<(uint Id, string Name)> FreeSpells(Role role) =>
-            BluSpells.Where(s => !Taken(s.Id, role));
+        // whether a list of that spell, other than the one given, holds the role. None is "no role at all"
+        private bool Taken(uint trigger, Role role, ComboList? except = null) =>
+            Config.Lists.Any(l => l != except && l.Trigger == trigger && (role == Role.None ? l.Roles.Count == 0 : l.Roles.Contains(role)));
+
+        // one list per spell and role: the spells the list could move to with the roles it has.
+        // null is a new list, which starts without a role
+        private IEnumerable<(uint Id, string Name)> FreeSpells(ComboList? list) =>
+            BluSpells.Where(s => list == null || list.Roles.Count == 0
+                ? !Taken(s.Id, Role.None, list)
+                : !list.Roles.Any(r => Taken(s.Id, r, list)));
 
         private bool DrawEntries(ComboList list)
         {
