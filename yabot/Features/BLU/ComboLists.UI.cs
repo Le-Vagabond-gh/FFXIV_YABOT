@@ -94,6 +94,8 @@ namespace YABOT.Features.BLU
             hasChanged |= PresetButton(TankIcon, "Create default tank Goblin Punch list", GoblinPunch, Role.Tank, DefaultTankGoblinPunch);
             hasChanged |= PresetButton(DpsIcon, "Create default DPS Sonic Boom list", SonicBoom, Role.Dps, DefaultDpsSonicBoom);
             hasChanged |= PresetButton(DpsIcon, "Create default DPS Winged Reprobation opener", WingedReprobation, Role.Dps, DefaultOpenerWingedReprobation);
+            // no role, so the spell's own icon
+            hasChanged |= PresetButton(ActionRow(FinalSting).Icon, "Create default Final Sting sequence", FinalSting, Role.None, DefaultFinalSting);
 
             int? removeList = null;
             for (var i = 0; i < Config.Lists.Count; i++)
@@ -161,6 +163,9 @@ namespace YABOT.Features.BLU
                         ImGui.EndCombo();
                     }
                     if (ImGui.IsItemHovered()) ImGui.SetTooltip("The list only runs while you have the status of one of its roles.\nWithout it, the spell is cast as usual.");
+                    ImGui.SameLine();
+                    if (ImGui.Checkbox("Avoid reflects", ref list.AvoidReflect)) hasChanged = true;
+                    if (ImGui.IsItemHovered()) ImGui.SetTooltip("Spells the target would reflect are not cast: magic spells into a magic reflect,\nphysical ones into a physical counter, and so on.");
                     ImGui.SameLine();
                     if (DeleteButton("##rmList", FontAwesomeIcon.TrashAlt, "list")) removeList = i;
                     ImGui.SameLine();

@@ -29,6 +29,16 @@ The buttons at the top add a ready-made list that you can then edit. Each is gre
 - "Create default tank Goblin Punch list": Mortal Flame on a boss, cooldowns, then debuffs and damage over time, Goblin Punch the rest of the time, with Electrogenesis and Sonic Boom when the target is out of melee range
 - "Create default DPS Winged Reprobation opener": a sequence list with the Winged Reprobation Moon Flute opener, from Whistle and Tingle before the pull to Phantom Flurry
 - "Create default DPS Sonic Boom list": what to cast between two Moon Flute bursts. The Rose of Destruction on cooldown, Whistle and Tingle before each Winged Reprobation, Song of Torment and your damage over time kept up, Sonic Boom the rest of the time
+- "Create default Final Sting sequence": a sequence list for a fully buffed Final Sting, for any role. Off-guard, Whistle, Tingle, Moon Flute, Swiftcast, then Final Sting. Off-guard, Whistle and Tingle are skipped when their status is already up
+
+"Avoid reflects" keeps a list from casting a spell into a target that would send it back. While the target has a reflect status up, the spells it covers are skipped like a spell whose condition isn't met, and the base spell of a priority list isn't cast either: the press does nothing. Only spells aimed at enemies are concerned, buffs and heals always go out.
+
+- magic spells: Reflect, Reflect L, Mantle of the Whorl, Magitek Field, Repelling Spray (magic)
+- physical spells: Counter, Repelling Spray (physical), Push Back
+- spells of an element: Fire, Ice and Lightning Convergence each reflect the two other elements of the three
+- every spell: Burning, Freezing, Cutting, Burying, Drowning, Shocking and Unrelenting Counter, Retaliation
+
+Only your target is looked at. A cone or a circle can still hit another enemy that reflects, and an enemy that reflects without showing a status can't be seen.
 
 Deleting a list, a spell or a condition takes Ctrl+click on its delete button, a plain click does nothing.
 

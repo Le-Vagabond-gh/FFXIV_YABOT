@@ -6,7 +6,7 @@ namespace YABOT.Features.BLU
     // ready-made lists offered at the top of the settings, and the conditions a spell starts with
     public unsafe partial class ComboLists
     {
-        private const uint GoblinPunch = 34563, SonicBoom = 18308, WingedReprobation = 34576;
+        private const uint GoblinPunch = 34563, SonicBoom = 18308, WingedReprobation = 34576, FinalSting = 11407;
 
         // tank setup: Mortal Flame on a boss, cooldowns, then the debuffs and damage over time, Goblin Punch as the filler
         private static ComboList DefaultTankGoblinPunch() => new()
@@ -77,6 +77,24 @@ namespace YABOT.Features.BLU
                 Spell(18323), Spell(18323), Spell(18323), Spell(18323), // Surpanakha
                 Spell(23285), // Matra Magic
                 Spell(23288), // Phantom Flurry
+            },
+        };
+
+        // fully buffed Final Sting. Moon Flute goes last of the buffs, its 15s have to cover the sting.
+        // a buff already up is skipped. no Basic Instinct: it can't be cast in a party and a step that
+        // can't go out blocks the sequence
+        private static ComboList DefaultFinalSting() => new()
+        {
+            Trigger = FinalSting,
+            Sequence = true,
+            Entries =
+            {
+                Spell(11411, Missing(ConditionKind.TargetStatus, 1717)), // Off-guard
+                Spell(18309, Missing(ConditionKind.MyStatus, 2118)), // Whistle -> Harmonized
+                Spell(23265, Missing(ConditionKind.MyStatus, 2492)), // Tingle -> Tingling
+                Spell(11415), // Moon Flute
+                Spell(7561),  // Swiftcast
+                Spell(FinalSting),
             },
         };
 

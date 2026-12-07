@@ -73,6 +73,8 @@ namespace YABOT.Features.BLU
             // the list only runs with the status of one of these roles up, and always when there is none.
             // without it the press is a normal one
             public List<Role> Roles = new();
+            // spells the target would reflect are left out, see ComboLists.Reflect.cs
+            public bool AvoidReflect;
 
             // 42.27 saved a single role here: still read, moved into Roles on load, never written back
             public Role Role;
@@ -275,6 +277,7 @@ namespace YABOT.Features.BLU
                 // without a target the step waits, and so does one out of range: neither is skipped
                 var onSelf = !NeedsTarget(entry.Action);
                 if (!onSelf && target == null) return null;
+                if (list.AvoidReflect && Reflected(entry.Action, target)) continue;
                 if (!entry.Conditions.All(c => Met(c, entry, me, target))) continue;
                 if (!onSelf && !Usable(me, entry.Action, target)) return null;
 
@@ -297,6 +300,7 @@ namespace YABOT.Features.BLU
                 // choice if a list needs to heal or buff someone else
                 var onSelf = !NeedsTarget(entry.Action);
                 if (!onSelf && target == null) continue;
+                if (list.AvoidReflect && Reflected(entry.Action, target)) continue;
 
                 // ponytail: an interrupted cast still counts as used until its window runs out, track cast results if that bites
                 if (entry.Conditions.Any(c => c.Kind is ConditionKind.MyStatus or ConditionKind.TargetStatus && !c.Above) && Recent(entry.Action)) continue;
@@ -306,6 +310,9 @@ namespace YABOT.Features.BLU
 
                 return (entry.Action, (onSelf ? me : target!).GameObjectId);
             }
+
+            // a base spell that would be reflected isn't cast either: the press does nothing
+            if (list.AvoidReflect && Reflected(list.Trigger, target)) return null;
 
             // the base spell. a hotbar press carries a placeholder target the game only resolves later, and
             // the usability check done here refuses it, so the target is resolved here. with no target to
