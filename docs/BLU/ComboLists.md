@@ -28,6 +28,7 @@ The buttons at the top add a ready-made list that you can then edit. Each is gre
 
 - "Create default tank Goblin Punch list": Mortal Flame on a boss, cooldowns, then debuffs and damage over time, Goblin Punch the rest of the time, with Electrogenesis and Sonic Boom when the target is out of melee range
 - "Create default DPS Winged Reprobation opener": a sequence list with the Winged Reprobation Moon Flute opener, from Whistle and Tingle before the pull to Phantom Flurry
+- "Create default DPS Mortal Flame opener": the same opener for the player who applies Mortal Flame, with Bristle and Mortal Flame in place of the two Winged Reprobation. Only for the first Moon Flute, the Winged Reprobation opener is used after that
 - "Create default DPS Sonic Boom list": what to cast between two Moon Flute bursts. The Rose of Destruction on cooldown, Whistle and Tingle before each Winged Reprobation, Song of Torment and your damage over time kept up, Sonic Boom the rest of the time
 - "Create default Final Sting sequence": a sequence list for a fully buffed Final Sting, for any role. Off-guard, Whistle, Tingle, Moon Flute, Swiftcast, then Final Sting. Off-guard, Whistle and Tingle are skipped when their status is already up
 

@@ -6,7 +6,7 @@ namespace YABOT.Features.BLU
     // ready-made lists offered at the top of the settings, and the conditions a spell starts with
     public unsafe partial class ComboLists
     {
-        private const uint GoblinPunch = 34563, SonicBoom = 18308, WingedReprobation = 34576, FinalSting = 11407;
+        private const uint GoblinPunch = 34563, SonicBoom = 18308, WingedReprobation = 34576, FinalSting = 11407, MortalFlame = 34579, Bristle = 11393;
 
         // tank setup: Mortal Flame on a boss, cooldowns, then the debuffs and damage over time, Goblin Punch as the filler
         private static ComboList DefaultTankGoblinPunch() => new()
@@ -51,10 +51,18 @@ namespace YABOT.Features.BLU
             },
         };
 
-        // mage.blue's Winged Reprobation opener, started with Whistle 2 GCDs before the pull
-        private static ComboList DefaultOpenerWingedReprobation() => new()
+        // mage.blue's Moon Flute openers, started with Whistle 2 GCDs before the pull. they only differ by
+        // the two GCDs around Feather Rain and Sea Shanty
+        private static ComboList DefaultOpenerWingedReprobation() =>
+            MoonFluteOpener(WingedReprobation, WingedReprobation, WingedReprobation);
+
+        // the first opener of whoever applies Mortal Flame, the Winged Reprobation one comes after
+        private static ComboList DefaultOpenerMortalFlame() =>
+            MoonFluteOpener(MortalFlame, Bristle, MortalFlame);
+
+        private static ComboList MoonFluteOpener(uint trigger, uint firstGcd, uint secondGcd) => new()
         {
-            Trigger = WingedReprobation,
+            Trigger = trigger,
             Sequence = true,
             Roles = { Role.Dps },
             Entries =
@@ -66,13 +74,13 @@ namespace YABOT.Features.BLU
                 Spell(18325), // J Kick
                 Spell(23264), // Triple Trident
                 Spell(23290), // Nightbloom
-                Spell(WingedReprobation),
+                Spell(firstGcd),
                 Spell(11426), // Feather Rain
                 Spell(34580), // Sea Shanty
-                Spell(WingedReprobation),
+                Spell(secondGcd),
                 Spell(11429), // Shock Strike
                 Spell(34582), // Being Mortal
-                Spell(11393), // Bristle
+                Spell(Bristle),
                 Spell(7561),  // Swiftcast
                 Spell(18323), Spell(18323), Spell(18323), Spell(18323), // Surpanakha
                 Spell(23285), // Matra Magic

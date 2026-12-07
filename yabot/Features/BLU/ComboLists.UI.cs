@@ -94,6 +94,7 @@ namespace YABOT.Features.BLU
             hasChanged |= PresetButton(TankIcon, "Create default tank Goblin Punch list", GoblinPunch, Role.Tank, DefaultTankGoblinPunch);
             hasChanged |= PresetButton(DpsIcon, "Create default DPS Sonic Boom list", SonicBoom, Role.Dps, DefaultDpsSonicBoom);
             hasChanged |= PresetButton(DpsIcon, "Create default DPS Winged Reprobation opener", WingedReprobation, Role.Dps, DefaultOpenerWingedReprobation);
+            hasChanged |= PresetButton(DpsIcon, "Create default DPS Mortal Flame opener", MortalFlame, Role.Dps, DefaultOpenerMortalFlame);
             // no role, so the spell's own icon
             hasChanged |= PresetButton(ActionRow(FinalSting).Icon, "Create default Final Sting sequence", FinalSting, Role.None, DefaultFinalSting);
 
