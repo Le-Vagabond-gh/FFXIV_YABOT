@@ -168,6 +168,12 @@ namespace YABOT.Features.BLU
                     if (ImGui.Checkbox("Avoid reflects", ref list.AvoidReflect)) hasChanged = true;
                     if (ImGui.IsItemHovered()) ImGui.SetTooltip("Spells the target would reflect are not cast: magic spells into a magic reflect,\nphysical ones into a physical counter, and so on.");
                     ImGui.SameLine();
+                    if (list.Sequence)
+                    {
+                        if (ImGui.Checkbox("Reserve spells", ref list.Reserve)) hasChanged = true;
+                        if (ImGui.IsItemHovered()) ImGui.SetTooltip("In a duty for 8 players or more, priority lists don't cast an ability of this list\nwhen it wouldn't be back in time for the next run of the sequence.");
+                        ImGui.SameLine();
+                    }
                     if (DeleteButton("##rmList", FontAwesomeIcon.TrashAlt, "list")) removeList = i;
                     ImGui.SameLine();
                     Icon(ActionRow(list.Trigger).Icon);

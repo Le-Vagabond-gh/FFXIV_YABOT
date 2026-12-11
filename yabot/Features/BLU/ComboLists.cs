@@ -75,6 +75,8 @@ namespace YABOT.Features.BLU
             public List<Role> Roles = new();
             // spells the target would reflect are left out, see ComboLists.Reflect.cs
             public bool AvoidReflect;
+            // sequence only: in a duty for 8 or more, priority lists leave its spells alone, see ComboLists.Reserve.cs
+            public bool Reserve;
 
             // 42.27 saved a single role here: still read, moved into Roles on load, never written back
             public Role Role;
@@ -278,7 +280,9 @@ namespace YABOT.Features.BLU
             for (; _step < list.Entries.Count; _step++)
             {
                 var entry = list.Entries[_step];
-                if (!Slotted(entry.Action) || CooldownLeft(entry.Action) > SkipCooldownSeconds) continue;
+                // an ability has no GCD to wait for: not ready now, it's skipped. waiting for one eats
+                // into Waxing Nocturne and cuts the end of the opener
+                if (!Slotted(entry.Action) || CooldownLeft(entry.Action) > (IsAbility(entry.Action) ? 0 : SkipCooldownSeconds)) continue;
 
                 // without a target the step waits, and so does one out of range: neither is skipped
                 var onSelf = !NeedsTarget(entry.Action);
@@ -307,6 +311,7 @@ namespace YABOT.Features.BLU
                 var onSelf = !NeedsTarget(entry.Action);
                 if (!onSelf && target == null) continue;
                 if (list.AvoidReflect && Reflected(entry.Action, target)) continue;
+                if (Reserved(entry.Action)) continue;
 
                 // ponytail: an interrupted cast still counts as used until its window runs out, track cast results if that bites
                 if (entry.Conditions.Any(c => c.Kind is ConditionKind.MyStatus or ConditionKind.TargetStatus && !c.Above) && Recent(entry.Action)) continue;
@@ -401,8 +406,11 @@ namespace YABOT.Features.BLU
         {
             var am = ActionManager.Instance();
             if (ActionRow(action).MaxCharges > 1 && am->GetCurrentCharges(action) > 0) return 0;
-            return MathF.Max(am->GetRecastTime(ActionType.Action, action) - am->GetRecastTimeElapsed(ActionType.Action, action), 0);
+            return UntilFull(action);
         }
+
+        // off the GCD, weaved between two spells. 4 is the Ability row of ActionCategory
+        private static bool IsAbility(uint action) => ActionRow(action).ActionCategory.RowId == 4;
 
         private static bool OffCooldown(uint action) =>
             ActionManager.Instance()->IsActionOffCooldown(ActionType.Action, action);

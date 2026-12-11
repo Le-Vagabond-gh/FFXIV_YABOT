@@ -62,11 +62,17 @@ Once a spell with a Charges condition has started spending its charges, it goes 
 
 Each press casts the next spell of the list. The list only moves on once the spell has really been cast: if a cast is interrupted, the next press tries the same spell again, from half a second after the cast started.
 
-A spell is skipped when it isn't on your active spell list, when one of its conditions isn't met, or when it won't be off cooldown within 3 seconds. A spell that only waits for the end of the recast, for a target or for the target to be in range is not skipped: the press does nothing until it can go out.
+A spell is skipped when it isn't on your active spell list, when one of its conditions isn't met, or when it won't be off cooldown within 3 seconds. An ability, the kind weaved between two spells (Feather Rain, J Kick, Swiftcast...), is skipped as soon as it isn't ready: waiting for it would cut into the time left for the rest of the list. A spell that only waits for the end of the recast, for a target or for the target to be in range is not skipped: the press does nothing until it can go out.
 
 The same spell can be in the list several times, Surpanakha four times in a row for example.
 
 The list starts over from the top after 15 seconds without a cast. Once the last spell is cast, presses do nothing until then. The spell the list hangs off is not cast on its own, put it in the list where it belongs.
+
+"Reserve spells" keeps the abilities of a sequence list for that sequence. In a duty made for 8 players or more, a priority list skips an ability of the sequence when casting it now would leave it on cooldown at the moment the sequence is ready again. The sequence counts as ready once every one of its active spells is off cooldown, Surpanakha with all its charges.
+
+With an opener that comes back every 2 minutes, Feather Rain and its 30 seconds of recast is left alone for the last 30 seconds before the opener, and all the time it is ready. An ability with a 2 minute recast is never cast outside the opener.
+
+Only abilities are reserved, the ones weaved between two spells (Feather Rain, J Kick, Nightbloom, Surpanakha, Swiftcast...). Spells cast on the recast, Winged Reprobation and The Rose of Destruction included, are never held back, and neither is the base spell of a priority list. Pressing a reserved ability on your hotbar still casts it. The list has to be enabled and running for your role.
 
 ## Spells and targets
 
