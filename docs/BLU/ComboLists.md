@@ -5,6 +5,8 @@ Attach a list of spells to a Blue Mage spell, so one button plays a whole rotati
 - Priority: each press casts the first spell of the list that can go out
 - Sequence: each press casts the next spell of the list, in order
 
+While Phantom Flurry is being channeled, a press on a list's spell does nothing, so mashing the button doesn't cut it short. Move to end it early.
+
 ## Building a list
 
 In the feature's settings, pick the spell the list hangs off with "New list on spell...", then add spells to it with "Add a spell...". Drag a spell by its handle and drop it on another one to reorder them. The type is picked next to "Enabled", a new list is a priority list. Any spell of the Blue Magic spellbook can be added, and so can the caster role actions (Lucid Dreaming, Swiftcast...).

@@ -6,7 +6,7 @@ namespace YABOT.Features.BLU
     // ready-made lists offered at the top of the settings, and the conditions a spell starts with
     public unsafe partial class ComboLists
     {
-        private const uint GoblinPunch = 34563, SonicBoom = 18308, WingedReprobation = 34576, FinalSting = 11407, MortalFlame = 34579, Bristle = 11393;
+        private const uint GoblinPunch = 34563, SonicBoom = 18308, WingedReprobation = 34576, FinalSting = 11407, MortalFlame = 34579, Bristle = 11393, PhantomFlurry = 23288;
 
         // tank setup: Mortal Flame on a boss, cooldowns, then the debuffs and damage over time, Goblin Punch as the filler
         private static ComboList DefaultTankGoblinPunch() => new()
@@ -70,8 +70,10 @@ namespace YABOT.Features.BLU
                 Spell(18309), // Whistle
                 Spell(23265), // Tingle
                 Spell(23275), // The Rose of Destruction
-                Spell(11415), // Moon Flute
+                // J Kick's long animation lock delays the next spell by 0.6s: before Moon Flute that
+                // time isn't taken out of Waxing Nocturne
                 Spell(18325), // J Kick
+                Spell(11415), // Moon Flute
                 Spell(23264), // Triple Trident
                 Spell(23290), // Nightbloom
                 Spell(firstGcd),

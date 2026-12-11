@@ -155,10 +155,16 @@ namespace YABOT.Features.BLU
             var list = Config.Lists.Where(l => l.Enabled && l.Trigger == id && RoleUp(l)).MaxBy(l => l.Roles.Count > 0);
             if (list == null) return false;
 
+            // Phantom Flurry is a channel and any cast ends it: the press is dropped, moving is the way out.
+            // its status only shows up once the server answers, the second after the cast is covered by its time of use
+            if (UsedWithin(PhantomFlurry, 1) || Remaining(Svc.Objects.LocalPlayer, PhantomFlurryStatus, null) > 0) return true;
+
             _armed = list;
             _armedUntil = DateTime.UtcNow.AddSeconds(ArmedSeconds);
             return true;
         }
+
+        private const uint PhantomFlurryStatus = 2502;
 
         private static bool RoleUp(ComboList list) =>
             list.Roles.Count == 0
