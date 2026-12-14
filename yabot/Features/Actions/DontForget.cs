@@ -200,7 +200,7 @@ namespace YABOT.Features.Actions
                 var sprintAllowed = Svc.ClientState.IsPvP
                     ? isMoving && !Svc.Condition[ConditionFlag.Mounted]
                         && (DateTime.Now - lastActionTime).TotalSeconds >= PvPSprintDelaySeconds
-                    : combatSummonAllowed && movingForTwoSeconds;
+                    : combatSummonAllowed && movingForTwoSeconds && !IsEightManDuty;
 
                 if (sprintAllowed && Config.AutoSprint
                     && !hasPeloton && !hasSprint

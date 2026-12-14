@@ -3,7 +3,7 @@
 Bundle of "things you always forget to do" automations, ported from the standalone `dontforget` plugin. All sub-features are individually toggleable in the config tree.
 
 Sub-features:
-- **Auto Peloton / Sprint** - applied after moving for 2+ seconds (Peloton on Phys Ranged, Sprint on anyone, skipped if a speed buff is already up). In PvP, Sprint is reapplied 1 second after your last action whenever you are moving, in combat too, and never while Guard is up.
+- **Auto Peloton / Sprint** - applied after moving for 2+ seconds (Peloton on Phys Ranged, Sprint on anyone, skipped if a speed buff is already up). Sprint is off in 8-man duties (trials, raids), so it stays available for mechanics. In PvP, Sprint is reapplied 1 second after your last action whenever you are moving, in combat too, and never while Guard is up.
 - **Auto Summon Pet** - Summoner→Carbuncle, Scholar→Fairy, when standing still. Optional "summon in combat after death" gate (only re-summons if raised within the last 15 seconds).
 - **Auto Tank Stance** - PLD/WAR/DRK/GNB stance auto-applied when standing still without it. in 8-man duties (trials, raids) it fires once per zone, so you can toggle it off as offtank; re-fires after a raise if the stance was still up when you died.
 - **Auto Basic Instinct** - Blue Mage: cast when standing still, alone (no party) in a duty meant for a party, with Mighty Guard up. skipped in solo duties like the Masked Carnival. out of combat only, or within 15 seconds of a raise with the "summon in combat after death" option.
