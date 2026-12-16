@@ -77,34 +77,26 @@ namespace YABOT.Features.PluginMods
             return false;
         }
 
-        // WrathCombo's GetAdjustedActionId hook swaps a pressed action for its own pick. this runs the press
-        // with that hook paused, and just runs it when Wrath is absent or already not replacing
-        public static bool WithActionReplacerPaused(Func<bool> press)
+        // WrathCombo leaves a job on this list alone: its hook hands the game's own action back.
+        // the list is an internal of Wrath that only its developers fill, and it is empty again after a reload of Wrath
+        public static void SetJobDisabled(uint job, bool disabled)
         {
-            var hook = ActiveActionHook();
-            hook?.GetType().GetMethod("Disable")?.Invoke(hook, null);
+            if (!TryGetWrath(out var pl)) return;
             try
             {
-                return press();
-            }
-            finally
-            {
-                hook?.GetType().GetMethod("Enable")?.Invoke(hook, null);
-            }
-        }
-
-        private static object? ActiveActionHook()
-        {
-            try
-            {
-                if (!TryGetWrath(out var pl)) return null;
-                var hook = pl.GetStaticFoP<object>(ServiceType, "ActionReplacer")?.GetFoP<object>("getActionHook");
-                return hook != null && hook.GetFoP<bool>("IsEnabled") ? hook : null;
+                if (pl.GetType().GetField("DisabledJobsPVE", BindingFlags.Public | BindingFlags.Static)?.GetValue(null) is not IList jobs)
+                {
+                    Svc.Log.Warning("[WrathComboInterop] disabled jobs list not found");
+                    return;
+                }
+                var value = Enum.ToObject(jobs.GetType().GetGenericArguments()[0], job);
+                if (jobs.Contains(value) == disabled) return;
+                if (disabled) jobs.Add(value);
+                else jobs.Remove(value);
             }
             catch (Exception ex)
             {
-                Svc.Log.Warning($"[WrathComboInterop] action hook lookup failed: {ex.Message}");
-                return null;
+                Svc.Log.Warning($"[WrathComboInterop] job {job} {(disabled ? "disable" : "enable")} failed: {ex.Message}");
             }
         }
 

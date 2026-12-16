@@ -118,4 +118,9 @@ Lists only run while you are a Blue Mage.
 
 A press made during a cast or a recast is held for half a second, like the game's own action queue.
 
-Works alongside WrathCombo: a list's pick is cast as is, even when WrathCombo has a combo on the same spell.
+With WrathCombo installed, and for as long as this feature is enabled:
+
+- its Blue Mage combos are disabled, whatever job you are on: a list's pick is cast as is. WrathCombo greys out Blue Mage with "disabled due to update" (its own wording for a job it leaves alone, nothing was updated)
+- its auto-rotation is off while you are a Blue Mage, so it no longer costs frame time in fights with many enemies. WrathCombo shows it as controlled by YABOT, and it is back as you had it set when you change job
+
+Both are back to normal when the feature is disabled. The settings of this feature say so when WrathCombo is detected.

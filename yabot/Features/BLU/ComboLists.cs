@@ -133,6 +133,7 @@ namespace YABOT.Features.BLU
             UseActionHook.Subscribe(OnUseAction);
             Svc.Framework.Update += OnUpdate;
             ActionEffect.ActionEffectEvent += OnActionEffect;
+            WatchWrath();
             base.Enable();
         }
 
@@ -142,6 +143,7 @@ namespace YABOT.Features.BLU
             UseActionHook.Unsubscribe(OnUseAction);
             Svc.Framework.Update -= OnUpdate;
             ActionEffect.ActionEffectEvent -= OnActionEffect;
+            UnwatchWrath();
             _armed = null;
             _sequence = null;
             _pending = 0;
@@ -181,11 +183,11 @@ namespace YABOT.Features.BLU
             _pending = 0;
         }
 
-        // the game's queue can't be used: it re-adjusts the queued id when it fires, with Wrath's hook back on,
-        // and a queued spell comes out as Wrath's pick. so the press is held here and fired once it can
-        // go out right away
+        // the press is held here and not in the game's queue: the pick is made when it can go out,
+        // on what is ready and up at that time, not at the time of the press
         private void OnUpdate(IFramework framework)
         {
+            KeepWrathOff();
             if (_armed == null || DateTime.UtcNow > _armedUntil) return;
             try
             {
@@ -227,17 +229,14 @@ namespace YABOT.Features.BLU
             }
         }
 
-        // casts through the game, with our own hook and Wrath's replacement out of the way
+        // casts through the game, with our own hook out of the way. Wrath's is off on Blue Mage, see ComboLists.Wrath.cs
         private bool Cast(uint action, ulong targetId, Vector3? spot = null)
         {
             _firing = true;
             try
             {
-                return WrathComboInterop.WithActionReplacerPaused(() =>
-                {
-                    if (spot is not { } location) return ActionManager.Instance()->UseAction(ActionType.Action, action, targetId);
-                    return ActionManager.Instance()->UseActionLocation(ActionType.Action, action, location: &location);
-                });
+                if (spot is not { } location) return ActionManager.Instance()->UseAction(ActionType.Action, action, targetId);
+                return ActionManager.Instance()->UseActionLocation(ActionType.Action, action, location: &location);
             }
             finally
             {

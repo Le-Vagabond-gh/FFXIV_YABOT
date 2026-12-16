@@ -91,6 +91,9 @@ namespace YABOT.Features.BLU
 
         protected override DrawConfigDelegate DrawConfigTree => (ref bool hasChanged) =>
         {
+            if (PluginMods.WrathComboInterop.TryGetWrath(out _))
+                ImGui.TextColored(ImGuiColors.DalamudYellow,
+                    "WrathCombo is installed: with this feature on, its Blue Mage combos are disabled, and its auto-rotation is off while you are a Blue Mage.");
             hasChanged |= PresetButton(TankIcon, "Create default tank Goblin Punch list", GoblinPunch, Role.Tank, DefaultTankGoblinPunch);
             hasChanged |= PresetButton(DpsIcon, "Create default DPS Sonic Boom list", SonicBoom, Role.Dps, DefaultDpsSonicBoom);
             hasChanged |= PresetButton(DpsIcon, "Create default DPS Winged Reprobation opener", WingedReprobation, Role.Dps, DefaultOpenerWingedReprobation);
