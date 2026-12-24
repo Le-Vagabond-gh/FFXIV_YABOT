@@ -42,7 +42,7 @@ namespace YABOT.Features.Actions
             base.Disable();
         }
 
-        private bool OnUseAction(ActionManager* am, ActionType actionType, uint actionID, ulong targetID)
+        private bool OnUseAction(ActionManager* am, ActionType actionType, uint actionID, ulong targetID, ActionManager.UseActionMode mode)
         {
             var actionStatus = am->GetActionStatus(actionType, actionID);
             if (actionStatus != 579)

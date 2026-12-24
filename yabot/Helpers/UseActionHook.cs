@@ -9,8 +9,9 @@ namespace YABOT.Helpers;
 /// <summary>One UseAction hook shared by every feature that needs to see action presses.</summary>
 public static unsafe class UseActionHook
 {
-    /// <summary>Runs before the game handles the action. Return true to swallow it.</summary>
-    public delegate bool Handler(ActionManager* am, ActionType type, uint id, ulong target);
+    /// <summary>Runs before the game handles the action. Return true to swallow it.
+    /// <paramref name="mode"/> tells a hotbar press from a macro line or a queued action going out.</summary>
+    public delegate bool Handler(ActionManager* am, ActionType type, uint id, ulong target, ActionManager.UseActionMode mode);
 
     private delegate bool UseActionDelegate(ActionManager* self, ActionType actionType, uint actionID, ulong targetID, uint a4, uint a5, uint a6, void* a7);
 
@@ -38,7 +39,8 @@ public static unsafe class UseActionHook
         {
             // copy: a handler calling UseAction re-enters this detour
             foreach (var handler in Handlers.ToArray())
-                if (handler(self, actionType, actionID, targetID))
+                // a5 is the mode, after extraParam
+                if (handler(self, actionType, actionID, targetID, (ActionManager.UseActionMode)a5))
                     return false;
         }
         catch (Exception ex)

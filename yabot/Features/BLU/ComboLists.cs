@@ -70,6 +70,9 @@ namespace YABOT.Features.BLU
             // false: each press casts the first entry that can go out
             // true: each press casts the next entry, in order
             public bool Sequence;
+            // priority lists: true leaves the press without effect when no entry can go out, instead of
+            // casting the base spell. for a list that recasts its own base spell until a status shows up
+            public bool NoFallback;
             // the list only runs with the status of one of these roles up, and always when there is none.
             // without it the press is a normal one
             public List<Role> Roles = new();
@@ -150,9 +153,10 @@ namespace YABOT.Features.BLU
             base.Disable();
         }
 
-        private bool OnUseAction(ActionManager* am, ActionType type, uint id, ulong target)
+        private bool OnUseAction(ActionManager* am, ActionType type, uint id, ulong target, ActionManager.UseActionMode mode)
         {
-            if (_firing || type != ActionType.Action || Svc.Objects.LocalPlayer?.ClassJob.RowId != BlueMage)
+            // macro lines (/ac, /blueaction) are left to the game: a list only takes over button presses
+            if (_firing || mode == ActionManager.UseActionMode.Macro || type != ActionType.Action || Svc.Objects.LocalPlayer?.ClassJob.RowId != BlueMage)
                 return false;
 
             // a spell can carry one list per role: the one for the role you are in goes before the one without a role
@@ -323,6 +327,8 @@ namespace YABOT.Features.BLU
 
             // a base spell that would be reflected isn't cast either: the press does nothing
             if (list.AvoidReflect && Reflected(list.Trigger, target)) return null;
+
+            if (list.NoFallback) return null;
 
             // the base spell. a hotbar press carries a placeholder target the game only resolves later, and
             // the usability check done here refuses it, so the target is resolved here. with no target to

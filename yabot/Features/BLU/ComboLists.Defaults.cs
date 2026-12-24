@@ -137,6 +137,11 @@ namespace YABOT.Features.BLU
             [34565] = (3631, false), // Schiltron
         };
 
+        private static readonly Dictionary<uint, uint[]> AppliedOneOf = new()
+        {
+            [18321] = [2121, 2122, 2123], // Condensed Libra -> Astral, Umbral or Physical Attenuation
+        };
+
         // a spell cast for its status starts with "that status is missing", so it isn't recast while it's up
         private static Entry NewEntry(uint action)
         {
@@ -146,6 +151,11 @@ namespace YABOT.Features.BLU
             // Surpanakha: only worth starting with every charge stored
             if (row.MaxCharges > 1)
                 entry.Conditions.Add(new Condition { Kind = ConditionKind.Charges, Value = row.MaxCharges });
+
+            // spells that put one status out of several on the target: not recast while any of them is up
+            if (AppliedOneOf.TryGetValue(action, out var statuses))
+                foreach (var status in statuses)
+                    entry.Conditions.Add(Missing(ConditionKind.TargetStatus, status));
 
             if (!AppliedStatus.TryGetValue(action, out var applied)) return entry;
 

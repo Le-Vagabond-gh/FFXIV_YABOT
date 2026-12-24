@@ -56,6 +56,8 @@ The top spell has the highest priority. On each press, a spell of the list is sk
 
 When every spell of the list is skipped, the spell you pressed is cast. If it needs a target and you have none, the press is handled by the game as usual.
 
+Untick "When none is, cast ..." to have the press do nothing instead. That's how a spell recasts itself until a status shows up: for example a list on Condensed Libra, with Condensed Libra as its only spell under the condition Physical Attenuation missing, casts Libra until the target has Physical Attenuation, then stops.
+
 Once a spell with a Charges condition has started spending its charges, it goes before the rest of the list until they are gone, as long as your presses are less than 3 seconds apart.
 
 ## Sequence lists
@@ -94,7 +96,7 @@ A spell can have any number of conditions, and all of them must be met:
 - Spell: another spell is ready, or is on cooldown. A spell that isn't on your active spell list is never ready
 - Charges: the spell waits until it has that many charges stored, then each press uses one until none is left
 
-Spells that are cast for a buff or a debuff (Off-guard, Bristle, Mighty Guard, Breath of Magic...) come with their condition already filled in when you add them: the status is missing. Surpanakha comes with Charges set to 4, so its four charges go out one after the other. Change or remove these like any other.
+Spells that are cast for a buff or a debuff (Off-guard, Bristle, Mighty Guard, Breath of Magic...) come with their condition already filled in when you add them: the status is missing. Condensed Libra comes with one condition per attenuation it can apply (Astral, Umbral, Physical), all missing, so it isn't recast while any of them is up. Remove two of them to keep recasting it until you get the one you want. Surpanakha comes with Charges set to 4, so its four charges go out one after the other. Change or remove these like any other.
 
 Use 0 seconds for a plain "missing" or "up". "mine only" ignores statuses applied by other players. It can't be ticked for Mortal Flame: a target only ever has one, whoever cast it.
 
@@ -114,7 +116,7 @@ keeps Off-guard and your Breath of Magic on the target, uses Lucid Dreaming when
 
 ## Notes
 
-Lists only run while you are a Blue Mage.
+Lists only run while you are a Blue Mage. They only take over button presses: a macro line casting a list's spell (`/ac`, `/blueaction`) casts that spell as usual.
 
 A press made during a cast or a recast is held for half a second, like the game's own action queue.
 

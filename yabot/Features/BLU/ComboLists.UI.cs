@@ -116,7 +116,13 @@ namespace YABOT.Features.BLU
                     else
                     {
                         ImGui.TextDisabled($"Pressing {ActionName(list.Trigger)} casts the first spell below that is ready, in range and has all its conditions met.");
-                        ImGui.TextDisabled($"When none is, {ActionName(list.Trigger)} is cast.");
+                        var fallback = !list.NoFallback;
+                        if (ImGui.Checkbox($"When none is, cast {ActionName(list.Trigger)}", ref fallback))
+                        {
+                            list.NoFallback = !fallback;
+                            hasChanged = true;
+                        }
+                        if (ImGui.IsItemHovered()) ImGui.SetTooltip("Unticked, the press does nothing when no spell of the list can go out.");
                     }
 
                     hasChanged |= DrawEntries(list);

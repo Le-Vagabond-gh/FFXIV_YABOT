@@ -30,7 +30,7 @@ namespace YABOT.Features.BLU
             base.Disable();
         }
 
-        private bool OnUseAction(ActionManager* am, ActionType type, uint id, ulong target)
+        private bool OnUseAction(ActionManager* am, ActionType type, uint id, ulong target, ActionManager.UseActionMode mode)
         {
             if (type != ActionType.Action || id != Diamondback)
                 return false;
